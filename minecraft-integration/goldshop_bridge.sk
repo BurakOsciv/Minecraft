@@ -1,0 +1,29 @@
+# =====================================================================
+#  OPTIONAL: GoldCraft Queue Bridge for Skript + skript-reflect/Reqn
+#  Use ONLY if your Minecraft host blocks RCON ports!
+#  Most servers (Paper/Spigot/Purpur/Vanilla) work DIRECTLY with RCON
+#  and do NOT need this file.
+#
+#  Railway Variables when using this bridge:
+#    DELIVERY_MODE=queue
+#    BRIDGE_TOKEN=YOUR_LONG_RANDOM_SECRET_TOKEN
+#
+#  Endpoint Reference:
+#    GET  https://YOUR-APP.up.railway.app/api/bridge/pending
+#         Header: X-Bridge-Token: YOUR_LONG_RANDOM_SECRET_TOKEN
+#    POST https://YOUR-APP.up.railway.app/api/bridge/ack
+#         Header: X-Bridge-Token: YOUR_LONG_RANDOM_SECRET_TOKEN
+#         Body:   {"ids": ["GLD-AB12CD"]}
+# =====================================================================
+
+options:
+    shop_url: https://YOUR-APP.up.railway.app
+    bridge_token: YOUR_LONG_RANDOM_SECRET_TOKEN
+
+every 10 seconds:
+    # Requires a Skript HTTP addon (e.g. Reqn or SkJson/SkQuery HTTP).
+    # Poll GET {@shop_url}/api/bridge/pending with header X-Bridge-Token.
+    # For each entry in response.pending:
+    #   loop entry.commands -> execute console command loop-value
+    # Then POST {@shop_url}/api/bridge/ack with {"ids": [...]}.
+    # See README.md for the quick curl test & RCON setup!

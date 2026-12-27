@@ -1,0 +1,17 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Runtime order ledger
+data/orders.json
+
+# Node & tooling
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

@@ -1,0 +1,23 @@
+{
+  "name": "goldcraft-minecraft-shop",
+  "version": "1.0.0",
+  "description": "Stylized cartoon Minecraft Gold Shop with RCON & Queue Bridge server integration, Test Mode, and Railway deployment support.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check lib/env.js && node --check lib/packages.js && node --check lib/rcon.js && node --check public/js/audio.js && node --check public/js/art.js && node --check public/js/confetti.js && node --check public/js/app.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "minecraft",
+    "shop",
+    "rcon",
+    "gold",
+    "railway",
+    "webstore"
+  ],
+  "license": "MIT"
+}

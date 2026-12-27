@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoldCraft — Minecraft Gold Shop</title>
+  <meta name="description" content="Stylized cartoon Minecraft Gold Shop with instant server delivery and free test mode.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%23F59E0B' stroke='%232A1A0F' stroke-width='6'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='%23FFE156'/%3E%3Cpath d='M22 22h16v8H22z' fill='%23FFF7DC' opacity='.85'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- Full-screen gold coin & voxel confetti canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient Cartoon Sky & World Background -->
+  <div class="world-bg" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <div class="sun-rays"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+    <div class="floating-sparkles" id="floatingSparkles"></div>
+    <div class="hills-layer">
+      <svg class="hills-svg" viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Far voxel hills -->
+        <path d="M0,150 L90,150 L90,120 L210,120 L210,140 L330,140 L330,105 L480,105 L480,130 L620,130 L620,110 L760,110 L760,145 L910,145 L910,98 L1060,98 L1060,132 L1210,132 L1210,108 L1350,108 L1350,142 L1440,142 L1440,260 L0,260 Z" fill="#4ADE80" opacity="0.45"/>
+        <!-- Near grass ridge -->
+        <path d="M0,192 L120,192 L120,168 L260,168 L260,186 L400,186 L400,162 L550,162 L550,190 L700,190 L700,166 L850,166 L850,196 L1020,196 L1020,170 L1180,170 L1180,188 L1320,188 L1320,164 L1440,164 L1440,260 L0,260 Z" fill="#22C55E" stroke="#14532D" stroke-width="4" stroke-linejoin="round"/>
+        <!-- Dirt underground strip -->
+        <path d="M0,218 L1440,218 L1440,260 L0,260 Z" fill="#92400E" stroke="#451A03" stroke-width="4"/>
+        <!-- Subtle grass tufts & voxel highlights -->
+        <rect x="136" y="174" width="32" height="8" rx="3" fill="#86EFAC"/>
+        <rect x="418" y="168" width="36" height="8" rx="3" fill="#86EFAC"/>
+        <rect x="716" y="172" width="30" height="8" rx="3" fill="#86EFAC"/>
+        <rect x="1038" y="176" width="34" height="8" rx="3" fill="#86EFAC"/>
+        <rect x="1336" y="170" width="38" height="8" rx="3" fill="#86EFAC"/>
+        <rect x="80" y="230" width="24" height="12" rx="2" fill="#78350F"/>
+        <rect x="310" y="234" width="32" height="10" rx="2" fill="#B45309"/>
+        <rect x="590" y="228" width="26" height="12" rx="2" fill="#78350F"/>
+        <rect x="940" y="232" width="34" height="12" rx="2" fill="#B45309"/>
+        <rect x="1220" y="230" width="28" height="11" rx="2" fill="#78350F"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to home">
+        <span class="brand-icon" id="brandIconSlot"></span>
+        <span class="brand-text">
+          <span class="brand-name" id="shopNameLabel">GoldCraft</span>
+          <span class="brand-sub">GOLD STORE</span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="ip-pill" id="copyIpBtn" title="Click to copy Minecraft server IP">
+          <span class="status-dot" id="navStatusDot"></span>
+          <span id="serverIpLabel">play.goldcraft.net</span>
+          <span class="copy-tag">COPY</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="serverStatusBtn" title="Server connection status" aria-label="Open server status">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle sound effects" aria-label="Toggle sound effects" aria-pressed="true">
+          <span id="soundIconOn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" opacity="0.2"/>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </span>
+          <span id="soundIconOff" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="btn btn-gold btn-sm nav-shop-btn" id="navShopBtn">
+          <span>SHOP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-stage">
+    <!-- ================= LANDING / HERO VIEW ================= -->
+    <section class="view view-hero is-active" id="heroView" aria-label="Welcome">
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="mode-ribbon" id="heroModeRibbon">
+            <span class="ribbon-pulse"></span>
+            <span id="heroModeText">FREE TEST MODE • NO PAYMENT NEEDED</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="title-top">MINECRAFT</span>
+            <span class="title-main">GOLD SHOP</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Grab shining stacks of server gold straight into your Minecraft account!
+            Click below to open the stylized shop, type your username, and claim for <strong>FREE</strong> while testing.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-emerald btn-xl btn-shimmer" id="openShopBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                  <path d="M6 7V6a6 6 0 1 1 12 0v1h2.5a1 1 0 0 1 .99 1.14l-1.5 11A2 2 0 0 1 18 21H6a2 2 0 0 1-1.99-1.86l-1.5-11A1 1 0 0 1 3.5 7H6Zm2 0h8V6a4 4 0 0 0-8 0v1Zm4 4a2.5 2.5 0 0 0-1 4.8V17a1 1 0 1 0 2 0v-1.2a2.5 2.5 0 0 0-1-4.8Z"/>
+                </svg>
+              </span>
+              <span>OPEN GOLD SHOP</span>
+              <span class="btn-arrow" aria-hidden="true">➜</span>
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <span class="stat-emoji" aria-hidden="true">⚡</span>
+              <div>
+                <strong>Instant</strong>
+                <span>Server Drop</span>
+              </div>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-emoji" aria-hidden="true">🎁</span>
+              <div>
+                <strong>$0.00 Test</strong>
+                <span>No Card Needed</span>
+              </div>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-emoji" aria-hidden="true">🧱</span>
+              <div>
+                <strong id="heroPackCount">6 Packs</strong>
+                <span>Gold Bundles</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated 3D Cartoon Minecraft Gold Island Showcase -->
+        <div class="hero-showcase" aria-hidden="true">
+          <div class="showcase-aura"></div>
+          <div class="orbit-ring">
+            <span class="orbit-coin coin-a"></span>
+            <span class="orbit-coin coin-b"></span>
+            <span class="orbit-coin coin-c"></span>
+          </div>
+
+          <div class="voxel-scene">
+            <div class="voxel-gold-cube">
+              <div class="face front"></div>
+              <div class="face back"></div>
+              <div class="face right"></div>
+              <div class="face left"></div>
+              <div class="face top"></div>
+              <div class="face bottom"></div>
+            </div>
+            <div class="cube-shadow"></div>
+          </div>
+
+          <div class="float-badge badge-top">+7,500 GOLD!</div>
+          <div class="float-badge badge-bottom">✓ RCON READY</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SHOP VIEW ================= -->
+    <section class="view view-shop" id="shopView" aria-label="Gold Shop" hidden>
+      <!-- Shop Control Bar -->
+      <div class="shop-toolbar">
+        <div class="shop-toolbar-left">
+          <button type="button" class="btn btn-cream btn-sm" id="backHomeBtn">← Home</button>
+          <div class="shop-heading-wrap">
+            <h2 class="shop-heading">Gold Vault</h2>
+            <span class="delivery-pill" id="deliveryModePill">TEST DRY-RUN</span>
+          </div>
+        </div>
+
+        <!-- Persistent Minecraft Account Input Bar -->
+        <form class="player-bar" id="playerBarForm" autocomplete="off" novalidate>
+          <div class="player-avatar-wrap" id="barAvatarWrap">
+            <div class="avatar-frame" id="barAvatarFrame"></div>
+          </div>
+          <div class="player-input-group">
+            <label for="shopUsernameInput" class="sr-only">Minecraft Account Name</label>
+            <input
+              type="text"
+              id="shopUsernameInput"
+              class="mc-input"
+              placeholder="Minecraft username..."
+              maxlength="16"
+              spellcheck="false"
+              autocomplete="off"
+            >
+            <span class="input-badge" id="barValidBadge" aria-hidden="true"></span>
+          </div>
+          <button type="submit" class="btn btn-sky btn-sm" id="savePlayerBtn">SET</button>
+        </form>
+      </div>
+
+      <!-- Test Mode Notice Banner -->
+      <div class="test-banner" id="testBanner">
+        <div class="test-banner-icon" aria-hidden="true">🧪</div>
+        <div class="test-banner-copy">
+          <strong>Free Test Mode Active!</strong>
+          <span id="testBannerDesc">Pick any gold pack, enter your Minecraft account name, and test instant delivery without paying.</span>
+        </div>
+        <button type="button" class="btn btn-cream btn-xs" id="bannerStatusBtn">Server Setup</button>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="category-row" role="tablist" aria-label="Gold package categories">
+        <button type="button" class="cat-pill is-active" data-filter="all" role="tab" aria-selected="true">All Packs</button>
+        <button type="button" class="cat-pill" data-filter="starter" role="tab" aria-selected="false">Starter</button>
+        <button type="button" class="cat-pill" data-filter="popular" role="tab" aria-selected="false">Popular</button>
+        <button type="button" class="cat-pill" data-filter="mega" role="tab" aria-selected="false">Mega Packs</button>
+      </div>
+
+      <!-- Gold Packages Grid -->
+      <div class="packages-grid" id="packagesGrid" aria-live="polite"></div>
+
+      <!-- Recent Deliveries Feed -->
+      <div class="feed-panel">
+        <div class="feed-header">
+          <div class="feed-title-wrap">
+            <span class="feed-dot"></span>
+            <h3>Recent Gold Drops</h3>
+          </div>
+          <span class="feed-sub" id="feedCountLabel">0 claims yet</span>
+        </div>
+        <div class="feed-list" id="recentFeed">
+          <div class="feed-empty">
+            No gold dropped yet — claim a free test pack above to light up the feed! ✨
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= CLAIM / CHECKOUT MODAL ================= -->
+  <div class="modal-backdrop" id="claimModalBackdrop" hidden aria-hidden="true">
+    <div class="modal-card claim-modal" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+      <button type="button" class="modal-close" id="claimModalClose" aria-label="Close dialog">✕</button>
+
+      <!-- Step 1: Checkout Confirm -->
+      <div class="modal-step" id="claimStepForm">
+        <div class="claim-hero">
+          <div class="claim-sunburst"></div>
+          <div class="claim-art" id="claimModalArt"></div>
+          <div class="claim-badge" id="claimModalBadge">MOST POPULAR</div>
+        </div>
+
+        <div class="claim-body">
+          <h3 id="claimModalTitle" class="claim-title">Miner's Chest</h3>
+          <div class="claim-gold-total">
+            <span class="claim-gold-num" id="claimGoldTotal">650</span>
+            <span class="claim-gold-word">GOLD</span>
+            <span class="claim-bonus-chip" id="claimBonusChip">+150 BONUS</span>
+          </div>
+
+          <div class="price-summary">
+            <span class="old-price" id="claimOldPrice">$9.99</span>
+            <span class="new-price">$0.00 FREE TEST</span>
+          </div>
+
+          <form id="claimForm" novalidate>
+            <label class="field-label" for="modalUsernameInput">Minecraft Account Name</label>
+            <div class="modal-player-box">
+              <div class="avatar-frame avatar-lg" id="modalAvatarFrame"></div>
+              <div class="modal-input-wrap">
+                <input
+                  type="text"
+                  id="modalUsernameInput"
+                  class="mc-input mc-input-lg"
+                  placeholder="e.g. Steve"
+                  maxlength="16"
+                  spellcheck="false"
+                  autocomplete="off"
+                  required
+                >
+                <span class="field-hint" id="modalFieldHint">Enter your exact Java / Bedrock linked username (3–16 chars).</span>
+              </div>
+            </div>
+
+            <div class="command-preview-box">
+              <span class="cmd-label">COMMAND</span>
+              <code id="modalCommandPreview">give Steve minecraft:gold_ingot 650</code>
+            </div>
+
+            <div class="modal-error" id="claimError" hidden role="alert"></div>
+
+            <button type="submit" class="btn btn-emerald btn-lg btn-block btn-shimmer" id="submitClaimBtn">
+              <span>SEND GOLD NOW</span>
+              <span aria-hidden="true">🪙</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Step 2: Animated Sending State -->
+      <div class="modal-step claim-sending" id="claimStepSending" hidden>
+        <div class="loader-coin-wrap">
+          <div class="loader-coin"></div>
+          <div class="loader-ring"></div>
+        </div>
+        <h3 class="sending-title">Sending Gold!</h3>
+        <p class="sending-text" id="sendingStageText">Checking Minecraft account...</p>
+        <div class="progress-track">
+          <div class="progress-fill" id="sendingProgressFill"></div>
+        </div>
+      </div>
+
+      <!-- Step 3: Epic Success Celebration -->
+      <div class="modal-step claim-success" id="claimStepSuccess" hidden>
+        <div class="success-burst-wrap">
+          <div class="success-sunburst"></div>
+          <div class="success-art" id="successArt"></div>
+        </div>
+        <div class="success-tag" id="successStatusTag">DELIVERED!</div>
+        <h3 class="success-title" id="successTitle">+650 GOLD SENT!</h3>
+        <p class="success-msg" id="successMessage">Delivered straight to Steve on your server.</p>
+
+        <div class="receipt-card">
+          <div class="receipt-row">
+            <span>Order ID</span>
+            <strong id="receiptOrderId">#GLD-000000</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Account</span>
+            <strong id="receiptPlayer">Steve</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Server Reply</span>
+            <strong id="receiptReply" class="receipt-reply">OK</strong>
+          </div>
+          <div class="receipt-row receipt-cmd-row">
+            <span>Command</span>
+            <code id="receiptCommand">give Steve minecraft:gold_ingot 650</code>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <button type="button" class="btn btn-gold btn-lg" id="successAnotherBtn">Claim More Gold</button>
+          <button type="button" class="btn btn-cream btn-lg" id="successCloseBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SERVER STATUS / SETUP MODAL ================= -->
+  <div class="modal-backdrop" id="statusModalBackdrop" hidden aria-hidden="true">
+    <div class="modal-card status-modal" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
+      <button type="button" class="modal-close" id="statusModalClose" aria-label="Close dialog">✕</button>
+
+      <div class="status-modal-header">
+        <span class="status-header-icon" aria-hidden="true">🔌</span>
+        <div>
+          <h3 id="statusModalTitle">Minecraft Server Bridge</h3>
+          <p>Live connection status & Railway setup info</p>
+        </div>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-tile">
+          <span class="tile-label">Delivery Mode</span>
+          <strong id="statusModeVal">SIMULATE</strong>
+        </div>
+        <div class="status-tile">
+          <span class="tile-label">Test Mode</span>
+          <strong id="statusTestVal">ON (Free)</strong>
+        </div>
+        <div class="status-tile">
+          <span class="tile-label">RCON Target</span>
+          <strong id="statusHostVal">Not configured</strong>
+        </div>
+        <div class="status-tile">
+          <span class="tile-label">Queue Bridge</span>
+          <strong id="statusBridgeVal">Optional</strong>
+        </div>
+      </div>
+
+      <div class="status-cmd-box">
+        <span class="cmd-label">ACTIVE COMMAND TEMPLATE</span>
+        <code id="statusCommandVal">give {player} minecraft:gold_ingot {amount}</code>
+      </div>
+
+      <div class="ping-result" id="pingResultBox" hidden></div>
+
+      <div class="status-actions">
+        <button type="button" class="btn btn-emerald btn-md" id="pingServerBtn">Test Connection</button>
+        <button type="button" class="btn btn-cream btn-md" id="statusCloseBtn">Close</button>
+      </div>
+
+      <div class="setup-tips">
+        <h4>Quick Railway Connection Steps</h4>
+        <ol>
+          <li>In your Minecraft server <code>server.properties</code>, set <code>enable-rcon=true</code>, <code>rcon.port=25575</code>, and a strong <code>rcon.password</code>.</li>
+          <li>In Railway → <strong>Variables</strong>, add <code>MC_RCON_HOST</code>, <code>MC_RCON_PORT</code>, and <code>MC_RCON_PASSWORD</code>.</li>
+          <li>Optionally change <code>MC_COMMAND_TEMPLATE</code> to <code>eco give {player} {amount}</code> if using EssentialsX/Vault!</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="/js/audio.js" defer></script>
+  <script src="/js/art.js" defer></script>
+  <script src="/js/confetti.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
